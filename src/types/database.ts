@@ -145,3 +145,22 @@ export interface StockAlert {
   level: AlertLevel | null
   suggested_qty: number
 }
+
+export interface ReportBar { name: string; value: number; color?: string | null; lines?: number; is_loss?: boolean; products?: number }
+
+export interface ReportData {
+  from: string
+  to: string
+  loss_reasons: string[]
+  totals: {
+    entrees_value: number; initial_value: number; sorties_value: number; pertes_value: number
+    entrees_ops: number; sorties_ops: number
+  }
+  stock_value: number
+  daily: { day: string; entrees: number; sorties: number }[]
+  by_category: ReportBar[]
+  by_reason: ReportBar[]
+  top_products: { id: string; name: string; unit: string; category: string; quantity: number; value: number; loss_value: number | null }[]
+  by_supplier: { name: string; value: number; deliveries: number; lines: number }[]
+  stock_by_category: ReportBar[]
+}
