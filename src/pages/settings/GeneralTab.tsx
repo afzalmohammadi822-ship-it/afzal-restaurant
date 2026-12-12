@@ -43,7 +43,7 @@ export default function GeneralTab() {
     const threshold = parseDecimal(f.default_low_stock_threshold)
     if (!f.restaurant_name.trim()) return setError('Le nom de l\'établissement est obligatoire.')
     if (!/^[A-Za-z]{3}$/.test(f.currency.trim())) return setError('La devise doit être un code à 3 lettres (ex. MAD).')
-    if (threshold === null || threshold < 0) return setError('Le seuil d\'alerte par défaut doit être un nombre positif.')
+    if (!f.default_low_stock_threshold.trim() || !Number.isFinite(threshold) || threshold < 0) return setError('Le seuil d\'alerte par défaut doit être un nombre positif.')
     setBusy(true); setError(null)
     try {
       await saveSettings({

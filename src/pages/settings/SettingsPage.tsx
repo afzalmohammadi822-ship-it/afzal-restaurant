@@ -23,7 +23,7 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-slate-900">Paramètres</h2>
+        <h2 className="text-2xl font-bold text-slate-900">Paramètres</h2>
         <p className="text-sm text-slate-500">Établissement, alertes, motifs, utilisateurs et historique des modifications.</p>
       </div>
       <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" aria-label="Sections des paramètres">

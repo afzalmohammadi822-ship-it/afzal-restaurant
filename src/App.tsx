@@ -17,6 +17,8 @@ import ReportsPage from './pages/reports/ReportsPage'
 import { ToastProvider } from './components/Toast'
 import { SettingsProvider } from './hooks/useSettings'
 import SettingsPage from './pages/settings/SettingsPage'
+import InventoriesPage from './pages/inventories/InventoriesPage'
+import InventoryDetail from './pages/inventories/InventoryDetail'
 import ResetPassword from './pages/ResetPassword'
 
 const RESET_PATH = '/nouveau-mot-de-passe'
@@ -55,6 +57,8 @@ export default function App() {
             <Route path="/alertes" element={<AlertsPage />} />
             <Route path="/rapports" element={<ReportsPage />} />
             <Route path="/parametres" element={<SettingsPage />} />
+            <Route path="/inventaires" element={<InventoriesPage />} />
+            <Route path="/inventaires/:id" element={<InventoryDetail />} />
             <Route path="/entrees" element={<MovementsPage key="entree" type="entree" />} />
             <Route path="/sorties" element={<MovementsPage key="sortie" type="sortie" />} />
             {NAV_ITEMS.filter((i) => !i.ready).map((item) => (

@@ -35,7 +35,7 @@ export default function AlertsTab() {
     const values: Partial<Record<Key, number>> = {}
     for (const field of FIELDS) {
       const n = parseDecimal(f[field.key])
-      if (n === null || n < field.min || n > field.max || (field.integer && !Number.isInteger(n))) {
+      if (!f[field.key].trim() || !Number.isFinite(n) || n < field.min || n > field.max || (field.integer && !Number.isInteger(n))) {
         return setError(`« ${field.label} » : valeur ${field.integer ? 'entière ' : ''}entre ${field.min} et ${field.max} attendue.`)
       }
       values[field.key] = n
@@ -49,8 +49,9 @@ export default function AlertsTab() {
     finally { setBusy(false) }
   }
 
-  const horizon = parseDecimal(f.alert_horizon_days) ?? settings.alert_horizon_days
-  const factor = parseDecimal(f.reorder_target_factor) ?? settings.reorder_target_factor
+  const num = (v: string, d: number) => { const n = parseDecimal(v); return v.trim() && Number.isFinite(n) ? n : d }
+  const horizon = num(f.alert_horizon_days, settings.alert_horizon_days)
+  const factor = num(f.reorder_target_factor, settings.reorder_target_factor)
   return (
     <form onSubmit={submit}>
       <Section title="Réglages des alertes"

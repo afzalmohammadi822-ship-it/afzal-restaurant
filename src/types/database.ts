@@ -184,3 +184,44 @@ export interface AuditEntry {
   changed_by: string | null
   changed_at: string
 }
+
+export type InventoryStatus = 'en_cours' | 'valide' | 'annule'
+
+export interface Inventory {
+  id: string
+  name: string
+  status: InventoryStatus
+  category_id: string | null
+  note: string | null
+  created_by: string | null
+  created_at: string
+  closed_by: string | null
+  closed_at: string | null
+  category_name: string | null
+  /** Résumé calculé à partir des lignes */
+  total_lines: number
+  counted_lines: number
+  gap_lines: number
+  gain_value: number
+  loss_value: number
+}
+
+export interface InventoryLine {
+  id: string
+  product_id: string
+  expected_qty: number
+  counted_qty: number | null
+  unit_cost: number
+  note: string | null
+  counted_by: string | null
+  counted_at: string | null
+  movement_id: string | null
+  name: string
+  unit: string
+  sku: string | null
+  current_qty: number
+  current_cost: number
+  category_id: string | null
+  category_name: string | null
+  category_color: string | null
+}

@@ -12,7 +12,7 @@ import type { Product, ProductMovement } from '../../types/database'
 const TYPES = {
   entree: { label: 'Entrée', icon: ArrowDownToLine, cls: 'bg-brand-50 text-brand-700', sign: '+' },
   sortie: { label: 'Sortie', icon: ArrowUpFromLine, cls: 'bg-orange-50 text-orange-700', sign: '−' },
-  ajustement: { label: 'Ajustement', icon: SlidersHorizontal, cls: 'bg-slate-100 text-slate-700', sign: '' },
+  ajustement: { label: 'Ajustement (inventaire)', icon: SlidersHorizontal, cls: 'bg-slate-100 text-slate-700', sign: '' },
 }
 
 export default function ProductHistory({ product, onClose }: { product: Product; onClose: () => void }) {
@@ -60,7 +60,7 @@ export default function ProductHistory({ product, onClose }: { product: Product;
                   </div>
                 </div>
                 <div className="text-right text-sm font-semibold tabular-nums text-slate-900">
-                  {t.sign}{formatQty(Number(m.quantity))} <span className="text-xs font-normal text-slate-500">{product.unit}</span>
+                  {t.sign || (Number(m.quantity) > 0 ? "+" : "−")}{formatQty(Math.abs(Number(m.quantity)))} <span className="text-xs font-normal text-slate-500">{product.unit}</span>
                 </div>
               </li>
             )

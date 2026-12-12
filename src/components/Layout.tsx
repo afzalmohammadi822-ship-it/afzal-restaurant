@@ -27,6 +27,7 @@ export default function Layout() {
   const location = useLocation()
   const alertCount = useAlertCount()
   const current = NAV_ITEMS.find((i) => i.path === location.pathname)
+    ?? NAV_ITEMS.find((i) => i.path !== '/' && location.pathname.startsWith(`${i.path}/`))
   const name = profile?.full_name || session?.user.email || ''
 
   const sidebar = (

@@ -9,7 +9,7 @@ import { ErrorBox, Section } from './shared'
 
 const TABLES: Record<string, string> = {
   products: 'Produit', categories: 'Catégorie', suppliers: 'Fournisseur', stock_movements: 'Mouvement de stock',
-  settings: 'Paramètre', profiles: 'Utilisateur',
+  settings: 'Paramètre', profiles: 'Utilisateur', inventories: 'Inventaire',
 }
 const ACTIONS: Record<string, { label: string; style: string }> = {
   INSERT: { label: 'Création', style: 'bg-brand-100 text-brand-800' },
@@ -21,7 +21,7 @@ const FIELD_LABELS: Record<string, string> = {
   category_id: 'Catégorie', supplier_id: 'Fournisseur', product_id: 'Produit', is_active: 'Actif', description: 'Description',
   color: 'Couleur', contact_name: 'Contact', phone: 'Téléphone', email: 'Email', address: 'Adresse', notes: 'Notes', note: 'Note',
   type: 'Type', reason: 'Motif', reference: 'Référence document', quantity_before: 'Stock avant', quantity_after: 'Stock après',
-  full_name: 'Nom', role: 'Rôle', key: 'Paramètre', value: 'Valeur', batch_id: 'Opération',
+  full_name: 'Nom', role: 'Rôle', status: 'Statut', closed_at: 'Clôturé le', closed_by: 'Clôturé par', key: 'Paramètre', value: 'Valeur', batch_id: 'Opération',
 }
 const SETTING_LABELS: Record<string, string> = {
   restaurant_name: 'Nom de l\'établissement', currency: 'Devise', timezone: 'Fuseau horaire',
@@ -30,7 +30,7 @@ const SETTING_LABELS: Record<string, string> = {
   exit_reasons: 'Motifs de sortie', loss_reasons: 'Motifs de perte',
 }
 const HIDDEN = new Set(['id', 'created_at', 'updated_at', 'created_by', 'batch_id'])
-const VALUE_LABELS: Record<string, string> = { entree: 'Entrée', sortie: 'Sortie', ajustement: 'Ajustement', admin: 'Administrateur', gestionnaire: 'Gestionnaire', lecteur: 'Lecteur' }
+const VALUE_LABELS: Record<string, string> = { en_cours: 'En cours', valide: 'Validé', annule: 'Annulé', entree: 'Entrée', sortie: 'Sortie', ajustement: 'Ajustement', admin: 'Administrateur', gestionnaire: 'Gestionnaire', lecteur: 'Lecteur' }
 
 type Names = Record<string, string>
 

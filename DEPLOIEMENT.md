@@ -30,7 +30,8 @@ Dans **SQL Editor**, faites **New query**, collez le contenu de chaque fichier, 
 | 4 | `supabase/migrations/0004_alertes.sql` |
 | 5 | `supabase/migrations/0005_rapports.sql` |
 | 6 | `supabase/migrations/0006_parametres.sql` |
-| 7 (facultatif) | `supabase/seed_demarrage.sql` (catégories usuelles) |
+| 7 | `supabase/migrations/0007_inventaires.sql` |
+| 8 (facultatif) | `supabase/seed_demarrage.sql` (catégories usuelles) |
 
 Chaque script peut être relancé sans risque.
 
@@ -119,7 +120,7 @@ Chaque `git push` sur la branche principale redéploie automatiquement le site.
   npm run test:db && npm run lint && npm run build
   ```
 - Ensuite, faites `git push` : Vercel redéploie automatiquement.
-- Une évolution de la base se fait par un **nouveau** fichier `supabase/migrations/0007_….sql`, exécuté une fois dans le SQL Editor. Ne modifiez pas les migrations déjà appliquées.
+- Une évolution de la base se fait par un **nouveau** fichier `supabase/migrations/0008_….sql`, exécuté une fois dans le SQL Editor. Ne modifiez pas les migrations déjà appliquées.
 
 **Développement local :**
 ```bash

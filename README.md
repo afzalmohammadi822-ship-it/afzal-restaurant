@@ -1,8 +1,8 @@
-# AFZAL RESTAURANT – Gestion des stocks (V1.5)
+# AFZAL RESTAURANT – Gestion des stocks (V1.6)
 
 Application web de gestion des stocks pour restaurant. React + TypeScript + Vite + Tailwind CSS, données dans **Supabase** (PostgreSQL + authentification).
 
-> Les 9 modules sont livrés : Tableau de bord, Produits, Catégories, Entrées, Sorties, Alertes, Fournisseurs, Rapports, Paramètres.
+> Modules livrés : Tableau de bord, Produits, Catégories, Entrées, Sorties, **Inventaire**, Alertes, Fournisseurs, Rapports, Paramètres.
 >
 > **Mise en ligne pas à pas : voir [DEPLOIEMENT.md](DEPLOIEMENT.md).**
 
@@ -13,7 +13,7 @@ Application web de gestion des stocks pour restaurant. React + TypeScript + Vite
 ## Installation
 
 1. Créer un projet sur [supabase.com](https://supabase.com).
-2. **SQL Editor** › exécuter dans l'ordre `supabase/migrations/0001_schema_initial.sql` puis `0002_produits_categories.sql`, puis `0003_fournisseurs_mouvements.sql`, puis `0004_alertes.sql`, puis `0005_rapports.sql`, puis `0006_parametres.sql`.
+2. **SQL Editor** › exécuter dans l'ordre `supabase/migrations/0001_schema_initial.sql` puis `0002_produits_categories.sql`, puis `0003_fournisseurs_mouvements.sql`, puis `0004_alertes.sql`, puis `0005_rapports.sql`, puis `0006_parametres.sql`, puis `0007_inventaires.sql`.
 3. (Optionnel) exécuter `supabase/seed_demarrage.sql` pour créer les catégories usuelles.
 4. **Authentication › Users › Add user** : créer le premier compte, puis le passer administrateur :
    ```sql
@@ -42,6 +42,8 @@ Application web de gestion des stocks pour restaurant. React + TypeScript + Vite
 **Sorties de stock** – motif obligatoire (liste modifiable dans Paramètres › Motifs de sortie), plusieurs produits par sortie. Le stock disponible est affiché ; une quantité supérieure est bloquée à l'écran et par la base. Chaque sortie est valorisée au coût moyen du moment.
 
 Les listes d'entrées et de sorties se filtrent par période, fournisseur ou motif ; chaque ligne ouvre le détail de l'opération complète (auteur, stock avant → après). Les mouvements sont définitifs : une erreur se corrige par un mouvement inverse.
+
+**Inventaire physique** – ouvrir un inventaire (tous les produits actifs ou une catégorie ; un seul à la fois), saisir les quantités comptées à plusieurs et en temps réel sur téléphone (Entrée passe au produit suivant, bouton « conforme au théorique », remarque par produit, mode « théorique masqué » pour un comptage à l'aveugle). Le stock théorique est mémorisé au moment de chaque comptage : les entrées et sorties restent possibles pendant l'inventaire. Filtres à compter / comptés / écarts, valeur des manques et surplus. La validation transforme chaque écart en mouvement « ajustement » (motif « Inventaire »), en une seule opération ; les produits non comptés ne changent pas, et le stock ne devient jamais négatif. Annulation possible sans effet sur le stock. Historique des inventaires, export CSV et impression. Les ajustements ne peuvent être créés que par un inventaire validé.
 
 **Alertes** – trois niveaux : *rupture* (quantité à zéro), *stock faible* (sous le seuil), *bientôt épuisé* (moins de 3 jours de stock au rythme de consommation des 30 derniers jours). Pour chaque produit : consommation moyenne par jour, jours de stock restants et **quantité suggérée à commander**. Vue *par fournisseur* : liste à copier (WhatsApp, SMS, email) ou à imprimer, appel direct, et bouton *Réceptionner* qui ouvre une entrée déjà remplie (fournisseur, produits, quantités). Le nombre d'alertes s'affiche dans le menu et se met à jour à chaque mouvement. Les produits sans seuil d'alerte sont signalés. Les réglages (3 jours, 30 jours, facteur 2 par défaut) se modifient dans Paramètres › Alertes.
 
@@ -72,6 +74,7 @@ Les réglages sont validés par la fonction `save_settings` (tout ou rien). Le l
 | Historique des modifications | Table `audit_log` alimentée par trigger sur toutes les tables (avant/après en JSON) |
 | Authentification sécurisée | Supabase Auth + Row Level Security : rôles `admin`, `gestionnaire`, `lecteur` (lecture seule) |
 | Rôles protégés | Un utilisateur ne peut changer ni son rôle ni son email ; le dernier administrateur ne peut pas être rétrogradé ; le journal d'audit est en lecture seule |
+| Inventaire traçable | Fonctions `start_inventory`, `validate_inventory` (tous les écarts ou aucun), `cancel_inventory` ; ajustements de stock impossibles hors inventaire |
 | Tableau de bord en temps réel | Supabase Realtime sur `stock_movements` |
 
 ## Architecture
@@ -86,7 +89,7 @@ src/
   pages/               une page (ou un dossier) par module
   types/database.ts    types alignés sur le schéma SQL
 supabase/
-  migrations/          schéma versionné 0001 → 0006 (ajouter 0007_… pour les évolutions)
+  migrations/          schéma versionné 0001 → 0007 (ajouter 0008_… pour les évolutions)
 tests/db.test.mjs      tests de la base (règles métier + sécurité), `npm run test:db`
 ```
 
