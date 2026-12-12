@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { usePermissions } from '../../hooks/usePermissions'
 import { ArrowDownToLine, ArrowUpFromLine, SlidersHorizontal, History, Loader2 } from 'lucide-react'
 import Modal from '../../components/Modal'
 import StatusBadge from '../../components/StatusBadge'
@@ -16,13 +18,19 @@ const TYPES = {
 export default function ProductHistory({ product, onClose }: { product: Product; onClose: () => void }) {
   const [items, setItems] = useState<ProductMovement[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const { canWrite } = usePermissions()
 
   useEffect(() => {
     listProductMovements(product.id).then(setItems).catch((e) => setError(translateDbError(e)))
   }, [product.id])
 
   return (
-    <Modal open size="lg" onClose={onClose} title={`Historique – ${product.name}`}>
+    <Modal open size="lg" onClose={onClose} title={`Historique – ${product.name}`} footer={canWrite && product.is_active ? (
+      <>
+        <Link to={`/sorties?nouveau=1&produit=${product.id}`} className="btn-secondary"><ArrowUpFromLine size={16} /> Sortie</Link>
+        <Link to={`/entrees?nouveau=1&produit=${product.id}`} className="btn-primary"><ArrowDownToLine size={16} /> Entrée</Link>
+      </>
+    ) : undefined}>
       <div className="mb-4 grid grid-cols-3 gap-3 rounded-xl bg-slate-50 p-3 text-center">
         <div><div className="text-xs text-slate-500">Stock</div><div className="font-semibold tabular-nums">{formatQty(product.quantity)} {product.unit}</div></div>
         <div><div className="text-xs text-slate-500">Valeur</div><div className="font-semibold tabular-nums">{formatMoney(product.quantity * product.unit_cost)}</div></div>

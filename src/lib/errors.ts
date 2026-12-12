@@ -12,7 +12,7 @@ export function translateDbError(error: DbError | null | undefined): string {
   }
   if (code === '23503' || code === '23001') return 'Impossible : cet élément est utilisé ailleurs (par exemple dans des mouvements de stock).'
   if (code === '42501' || /row-level security/i.test(text)) return 'Vous n\'avez pas les droits nécessaires pour cette action.'
-  if (code === 'PGRST202') return 'Fonction introuvable : exécutez la migration 0002_produits_categories.sql dans Supabase.'
+  if (code === 'PGRST202') return 'Fonction introuvable : exécutez les migrations SQL (dossier supabase/migrations) dans Supabase.'
   if (/failed to fetch/i.test(text)) return 'Connexion impossible. Vérifiez votre réseau.'
   return message
 }

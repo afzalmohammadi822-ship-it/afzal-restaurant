@@ -89,3 +89,36 @@ export interface ProductMovement {
   quantity_after: number | null
   created_at: string
 }
+
+export interface Supplier {
+  id: string
+  name: string
+  contact_name: string | null
+  phone: string | null
+  email: string | null
+  address: string | null
+  notes: string | null
+  is_active: boolean
+  created_at: string
+  product_count?: number
+  movement_count?: number
+}
+
+export interface MovementRow {
+  id: string
+  batch_id: string | null
+  product_id: string
+  type: MovementType
+  quantity: number
+  unit_cost: number | null
+  reason: string | null
+  reference: string | null
+  note: string | null
+  quantity_before: number | null
+  quantity_after: number | null
+  created_at: string
+  created_by: string | null
+  supplier_id: string | null
+  products: { name: string; unit: string } | null
+  suppliers: { name: string } | null
+}

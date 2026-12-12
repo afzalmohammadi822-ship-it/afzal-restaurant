@@ -1,4 +1,4 @@
-# AFZAL RESTAURANT – Gestion des stocks (V1.1)
+# AFZAL RESTAURANT – Gestion des stocks (V1.2)
 
 Application web de gestion des stocks pour restaurant. React + TypeScript + Vite + Tailwind CSS, données dans **Supabase** (PostgreSQL + authentification).
 
@@ -11,7 +11,7 @@ Application web de gestion des stocks pour restaurant. React + TypeScript + Vite
 ## Installation
 
 1. Créer un projet sur [supabase.com](https://supabase.com).
-2. **SQL Editor** › exécuter dans l'ordre `supabase/migrations/0001_schema_initial.sql` puis `0002_produits_categories.sql`.
+2. **SQL Editor** › exécuter dans l'ordre `supabase/migrations/0001_schema_initial.sql` puis `0002_produits_categories.sql`, puis `0003_fournisseurs_mouvements.sql`.
 3. (Optionnel) exécuter `supabase/seed_demarrage.sql` pour créer les catégories usuelles.
 4. **Authentication › Users › Add user** : créer le premier compte, puis le passer administrateur :
    ```sql
@@ -33,6 +33,14 @@ Application web de gestion des stocks pour restaurant. React + TypeScript + Vite
 
 **Catégories** – création, modification, couleur, nombre de produits (lien direct vers les produits filtrés). Supprimer une catégorie conserve ses produits, qui passent « sans catégorie ».
 
+**Fournisseurs** – coordonnées (téléphone et email cliquables), nombre de produits et de mouvements, accès direct à leurs entrées. Un fournisseur ayant des entrées ne peut pas être supprimé : il se désactive (il n'est alors plus proposé).
+
+**Entrées de stock** – une entrée = un bon de livraison : fournisseur, n° de BL / facture, plusieurs produits avec quantité et coût unitaire. Toutes les lignes sont enregistrées ensemble ou pas du tout. Le coût du produit est recalculé au **coût moyen pondéré (CMUP)**.
+
+**Sorties de stock** – motif obligatoire (consommation cuisine, repas du personnel, perte, casse, produit périmé, transfert, autre), plusieurs produits par sortie. Le stock disponible est affiché ; une quantité supérieure est bloquée à l'écran et par la base. Chaque sortie est valorisée au coût moyen du moment.
+
+Les listes d'entrées et de sorties se filtrent par période, fournisseur ou motif ; chaque ligne ouvre le détail de l'opération complète (auteur, stock avant → après). Les mouvements sont définitifs : une erreur se corrige par un mouvement inverse.
+
 **Droits** – lecteur : consultation seule ; gestionnaire : création / modification / archivage ; administrateur : en plus, suppressions.
 
 ## Règles métier garanties par la base de données
@@ -40,7 +48,9 @@ Application web de gestion des stocks pour restaurant. React + TypeScript + Vite
 | Règle | Mise en œuvre |
 |---|---|
 | Quantités mises à jour automatiquement | Trigger `apply_stock_movement` : chaque entrée/sortie modifie le stock du produit et mémorise la quantité avant/après |
-| Pas de stock négatif | La sortie est refusée si le stock est insuffisant |
+| Pas de stock négatif | La sortie est refusée si le stock est insuffisant (message avec le nom du produit) |
+| Opérations multi-produits atomiques | Fonction `record_stock_operation` : toutes les lignes ou aucune |
+| Valorisation | Coût moyen pondéré à chaque entrée ; sorties valorisées au coût moyen du moment |
 | Quantité non modifiable à la main | Trigger `protect_product_quantity` ; tout nouveau produit démarre à 0 (le stock initial passe par une entrée) |
 | Toutes les opérations enregistrées | Les mouvements sont immuables (ni modification ni suppression) et liés à l'utilisateur |
 | Historique des modifications | Table `audit_log` alimentée par trigger sur toutes les tables (avant/après en JSON) |

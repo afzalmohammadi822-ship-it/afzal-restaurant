@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Info, Loader2 } from 'lucide-react'
 import Modal from '../../components/Modal'
 import { formatQty } from '../../lib/format'
+import { parseDecimal, toInputValue } from '../../lib/number'
 import type { Category, Product, SupplierOption } from '../../types/database'
 import type { ProductInput } from '../../services/products'
 
@@ -16,7 +17,7 @@ interface Props {
   onSubmit: (input: ProductInput, initialQty: number) => Promise<void>
 }
 
-const toNumber = (v: string) => (v.trim() === '' ? 0 : Number(v.replace(',', '.')))
+const toNumber = parseDecimal
 
 export default function ProductForm({ product, categories, suppliers, defaultCategoryId, onClose, onSubmit }: Props) {
   const [f, setF] = useState({
@@ -25,8 +26,8 @@ export default function ProductForm({ product, categories, suppliers, defaultCat
     category_id: product?.category_id ?? defaultCategoryId ?? '',
     supplier_id: product?.supplier_id ?? '',
     unit: product?.unit ?? 'kg',
-    unit_cost: product ? String(product.unit_cost) : '',
-    min_threshold: product ? String(product.min_threshold) : '',
+    unit_cost: product ? toInputValue(product.unit_cost) : '',
+    min_threshold: product ? toInputValue(product.min_threshold) : '',
     initial_qty: '',
   })
   const [error, setError] = useState<string | null>(null)

@@ -10,6 +10,8 @@ import ComingSoon from './pages/ComingSoon'
 import SetupRequired from './pages/SetupRequired'
 import ProductsPage from './pages/products/ProductsPage'
 import CategoriesPage from './pages/categories/CategoriesPage'
+import SuppliersPage from './pages/suppliers/SuppliersPage'
+import MovementsPage from './pages/movements/MovementsPage'
 import { ToastProvider } from './components/Toast'
 
 function ProtectedLayout() {
@@ -32,6 +34,9 @@ export default function App() {
             <Route index element={<Dashboard />} />
             <Route path="/produits" element={<ProductsPage />} />
             <Route path="/categories" element={<CategoriesPage />} />
+            <Route path="/fournisseurs" element={<SuppliersPage />} />
+            <Route path="/entrees" element={<MovementsPage key="entree" type="entree" />} />
+            <Route path="/sorties" element={<MovementsPage key="sortie" type="sortie" />} />
             {NAV_ITEMS.filter((i) => !i.ready).map((item) => (
               <Route key={item.path} path={item.path} element={<ComingSoon item={item} />} />
             ))}
