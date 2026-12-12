@@ -46,3 +46,46 @@ export interface ProductStockStatus {
   category_name: string | null
   status: StockStatus
 }
+
+export interface Category {
+  id: string
+  name: string
+  description: string | null
+  color: string | null
+  created_at: string
+  product_count?: number
+}
+
+export interface SupplierOption {
+  id: string
+  name: string
+}
+
+export interface Product {
+  id: string
+  sku: string | null
+  name: string
+  category_id: string | null
+  supplier_id: string | null
+  unit: string
+  unit_cost: number
+  quantity: number
+  min_threshold: number
+  is_active: boolean
+  created_at: string
+  updated_at: string
+  categories: { name: string; color: string | null } | null
+  suppliers: { name: string } | null
+}
+
+export interface ProductMovement {
+  id: string
+  type: MovementType
+  quantity: number
+  unit_cost: number | null
+  reason: string | null
+  reference: string | null
+  quantity_before: number | null
+  quantity_after: number | null
+  created_at: string
+}

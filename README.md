@@ -1,8 +1,8 @@
-# AFZAL RESTAURANT – Gestion des stocks (V1)
+# AFZAL RESTAURANT – Gestion des stocks (V1.1)
 
 Application web de gestion des stocks pour restaurant. React + TypeScript + Vite + Tailwind CSS, données dans **Supabase** (PostgreSQL + authentification).
 
-> V1 : tableau de bord et navigation complète. Les autres modules (Produits, Catégories, Entrées, Sorties, Alertes, Fournisseurs, Rapports, Paramètres) sont accessibles dans le menu et seront livrés un par un. Leur structure de données existe déjà.
+> Modules livrés : **Tableau de bord**, **Produits**, **Catégories**. Les autres modules (Entrées, Sorties, Alertes, Fournisseurs, Rapports, Paramètres) sont accessibles dans le menu et seront livrés un par un. Leur structure de données existe déjà.
 
 ![Tableau de bord](docs/apercu-tableau-de-bord.png)
 
@@ -11,7 +11,7 @@ Application web de gestion des stocks pour restaurant. React + TypeScript + Vite
 ## Installation
 
 1. Créer un projet sur [supabase.com](https://supabase.com).
-2. **SQL Editor** › exécuter `supabase/migrations/0001_schema_initial.sql`.
+2. **SQL Editor** › exécuter dans l'ordre `supabase/migrations/0001_schema_initial.sql` puis `0002_produits_categories.sql`.
 3. (Optionnel) exécuter `supabase/seed_demarrage.sql` pour créer les catégories usuelles.
 4. **Authentication › Users › Add user** : créer le premier compte, puis le passer administrateur :
    ```sql
@@ -26,6 +26,14 @@ Application web de gestion des stocks pour restaurant. React + TypeScript + Vite
    npm run dev      # développement
    npm run build    # version de production dans dist/
    ```
+
+## Modules
+
+**Produits** – liste avec recherche (sans tenir compte des accents), filtres par catégorie et par statut (disponible / faible / rupture), valeur du stock. Création avec stock initial (enregistré comme entrée « Stock initial »), modification, historique des mouvements par produit, archivage / restauration. Suppression définitive : administrateur uniquement, et seulement si le produit n'a aucun mouvement. Tableau sur ordinateur, cartes sur smartphone.
+
+**Catégories** – création, modification, couleur, nombre de produits (lien direct vers les produits filtrés). Supprimer une catégorie conserve ses produits, qui passent « sans catégorie ».
+
+**Droits** – lecteur : consultation seule ; gestionnaire : création / modification / archivage ; administrateur : en plus, suppressions.
 
 ## Règles métier garanties par la base de données
 

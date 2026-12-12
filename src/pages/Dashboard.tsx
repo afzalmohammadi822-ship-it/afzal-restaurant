@@ -97,6 +97,7 @@ export default function Dashboard() {
           <div className="mb-3 flex items-center gap-2">
             <BellRing size={18} className="text-amber-600" />
             <h2 className="font-semibold text-slate-900">Produits à réapprovisionner</h2>
+            <Link to="/produits?statut=faible" className="ml-auto text-xs font-medium text-brand-700 hover:underline">Tout voir</Link>
           </div>
           {data.alerts.length === 0 ? (
             <div className="py-10 text-center">

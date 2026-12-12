@@ -16,9 +16,9 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { path: '/', label: 'Tableau de bord', icon: LayoutDashboard, ready: true,
     description: 'Vue d\'ensemble de l\'état du stock.' },
-  { path: '/produits', label: 'Produits', icon: Package, ready: false,
+  { path: '/produits', label: 'Produits', icon: Package, ready: true,
     description: 'Créer et gérer les articles du stock : unité, coût, seuil d\'alerte.' },
-  { path: '/categories', label: 'Catégories', icon: Tags, ready: false,
+  { path: '/categories', label: 'Catégories', icon: Tags, ready: true,
     description: 'Organiser les produits par familles (viandes, épicerie, boissons…).' },
   { path: '/entrees', label: 'Entrées de stock', icon: ArrowDownToLine, ready: false,
     description: 'Enregistrer les réceptions de marchandises et livraisons fournisseurs.' },
