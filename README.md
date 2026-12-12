@@ -1,0 +1,58 @@
+# AFZAL RESTAURANT – Gestion des stocks (V1)
+
+Application web de gestion des stocks pour restaurant. React + TypeScript + Vite + Tailwind CSS, données dans **Supabase** (PostgreSQL + authentification).
+
+> V1 : tableau de bord et navigation complète. Les autres modules (Produits, Catégories, Entrées, Sorties, Alertes, Fournisseurs, Rapports, Paramètres) sont accessibles dans le menu et seront livrés un par un. Leur structure de données existe déjà.
+
+![Tableau de bord](docs/apercu-tableau-de-bord.png)
+
+*(Les chiffres de la capture sont des exemples ; l'application n'affiche que les données réelles de votre base.)*
+
+## Installation
+
+1. Créer un projet sur [supabase.com](https://supabase.com).
+2. **SQL Editor** › exécuter `supabase/migrations/0001_schema_initial.sql`.
+3. (Optionnel) exécuter `supabase/seed_demarrage.sql` pour créer les catégories usuelles.
+4. **Authentication › Users › Add user** : créer le premier compte, puis le passer administrateur :
+   ```sql
+   update public.profiles set role = 'admin'
+   where id = (select id from auth.users where email = 'votre@email.com');
+   ```
+   Conseil : désactivez les inscriptions publiques (Authentication › Providers › Email › *Allow new users to sign up*).
+5. Copier `.env.example` en `.env` et renseigner `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` (Project Settings › API).
+6. Lancer :
+   ```bash
+   npm install
+   npm run dev      # développement
+   npm run build    # version de production dans dist/
+   ```
+
+## Règles métier garanties par la base de données
+
+| Règle | Mise en œuvre |
+|---|---|
+| Quantités mises à jour automatiquement | Trigger `apply_stock_movement` : chaque entrée/sortie modifie le stock du produit et mémorise la quantité avant/après |
+| Pas de stock négatif | La sortie est refusée si le stock est insuffisant |
+| Quantité non modifiable à la main | Trigger `protect_product_quantity` ; tout nouveau produit démarre à 0 (le stock initial passe par une entrée) |
+| Toutes les opérations enregistrées | Les mouvements sont immuables (ni modification ni suppression) et liés à l'utilisateur |
+| Historique des modifications | Table `audit_log` alimentée par trigger sur toutes les tables (avant/après en JSON) |
+| Authentification sécurisée | Supabase Auth + Row Level Security : rôles `admin`, `gestionnaire`, `lecteur` (lecture seule) |
+| Tableau de bord en temps réel | Supabase Realtime sur `stock_movements` |
+
+## Architecture
+
+```
+src/
+  navigation.ts        menu principal (source unique : menu + routes)
+  lib/                 client Supabase, formatage (fr-FR, MAD)
+  hooks/               useAuth (session, profil), useDashboard (données)
+  components/          Layout responsive, cartes, badges, graphique
+  pages/               Dashboard, Login, ComingSoon (modules à venir)
+  types/database.ts    types alignés sur le schéma SQL
+supabase/
+  migrations/          schéma versionné (ajouter 0002_…, 0003_… pour les évolutions)
+```
+
+Pour livrer un module : créer la page dans `src/pages/`, la brancher dans `App.tsx` et passer `ready: true` dans `navigation.ts`.
+
+La devise (MAD par défaut) se change dans `src/lib/format.ts`.
