@@ -1,7 +1,11 @@
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, MemoryRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import { AuthProvider, useAuth } from './hooks/useAuth'
-import { isSupabaseConfigured } from './lib/supabase'
+import { isDemo, isSupabaseConfigured } from './lib/supabase'
+import DemoBanner from './demo/DemoBanner'
+
+// La démonstration tourne dans un cadre sans adresse propre : routage en mémoire
+const Router = isDemo ? MemoryRouter : BrowserRouter
 import { NAV_ITEMS } from './navigation'
 import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
@@ -40,11 +44,8 @@ function ProtectedLayout() {
 
 export default function App() {
   if (!isSupabaseConfigured) return <SetupRequired />
-  return (
-    <AuthProvider>
-      <ToastProvider>
-      <SettingsProvider>
-      <BrowserRouter>
+  const routes = (
+      <Router>
         <RecoveryGuard>
         <Routes>
           <Route path="/connexion" element={<Login />} />
@@ -68,7 +69,18 @@ export default function App() {
           </Route>
         </Routes>
         </RecoveryGuard>
-      </BrowserRouter>
+      </Router>
+  )
+  return (
+    <AuthProvider>
+      <ToastProvider>
+      <SettingsProvider>
+      {import.meta.env.VITE_DEMO === '1' && isDemo ? (
+        <div className="flex h-full flex-col">
+          <DemoBanner />
+          <div className="min-h-0 flex-1 overflow-y-auto">{routes}</div>
+        </div>
+      ) : routes}
       </SettingsProvider>
       </ToastProvider>
     </AuthProvider>

@@ -27,6 +27,8 @@ dist-ssr
 .env.local
 .env.*
 !.env.example
+!.env.demo
 *.pem
 *.key
 supabase/.temp
+dist-demo

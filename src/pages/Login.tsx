@@ -2,11 +2,12 @@ import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { ChefHat, Lock, Mail, Loader2 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
+import { isDemo } from '../lib/supabase'
 
 export default function Login() {
   const { session, signIn, resetPassword } = useAuth()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [email, setEmail] = useState(isDemo ? 'demo@afzal-restaurant.ma' : '')
+  const [password, setPassword] = useState(isDemo ? 'demonstration' : '')
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -82,6 +83,7 @@ export default function Login() {
           <button type="button" onClick={onReset} className="mt-3 w-full text-center text-sm text-brand-700 hover:underline">
             Mot de passe oublié ?
           </button>
+          {isDemo && <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-center text-sm text-amber-900">Démonstration : cliquez simplement sur « Se connecter ». Autres comptes d'exemple : chef@, gerant@ ou compta@afzal-restaurant.ma.</p>}
           <p className="mt-8 text-center text-xs text-slate-400">
             Les comptes sont créés par l'administrateur dans Supabase.
           </p>
