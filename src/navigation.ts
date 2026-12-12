@@ -30,6 +30,6 @@ export const NAV_ITEMS: NavItem[] = [
     description: 'Gérer le carnet des fournisseurs et leurs coordonnées.' },
   { path: '/rapports', label: 'Rapports', icon: FileBarChart, ready: true,
     description: 'Analyser la valeur du stock, la consommation et l\'historique.' },
-  { path: '/parametres', label: 'Paramètres', icon: Settings, ready: false,
+  { path: '/parametres', label: 'Paramètres', icon: Settings, ready: true,
     description: 'Configurer l\'établissement, les utilisateurs et les seuils.' },
 ]

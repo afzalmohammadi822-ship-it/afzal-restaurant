@@ -6,6 +6,7 @@ export type UserRole = 'admin' | 'gestionnaire' | 'lecteur'
 export interface Profile {
   id: string
   full_name: string | null
+  email?: string | null
   role: UserRole
 }
 
@@ -163,4 +164,23 @@ export interface ReportData {
   top_products: { id: string; name: string; unit: string; category: string; quantity: number; value: number; loss_value: number | null }[]
   by_supplier: { name: string; value: number; deliveries: number; lines: number }[]
   stock_by_category: ReportBar[]
+}
+
+export interface TeamMember {
+  id: string
+  full_name: string | null
+  email: string | null
+  role: UserRole
+  created_at: string
+}
+
+export interface AuditEntry {
+  id: number
+  table_name: string
+  record_id: string | null
+  action: 'INSERT' | 'UPDATE' | 'DELETE'
+  old_data: Record<string, unknown> | null
+  new_data: Record<string, unknown> | null
+  changed_by: string | null
+  changed_at: string
 }

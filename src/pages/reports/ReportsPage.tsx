@@ -11,6 +11,7 @@ import StatCard from '../../components/StatCard'
 import BarList from './BarList'
 import DailyValueChart from './DailyValueChart'
 import type { ReportData } from '../../types/database'
+import { useSettings } from '../../hooks/useSettings'
 
 const PRESETS: { value: Exclude<PeriodPreset, 'perso'>; label: string }[] = [
   { value: 'mois', label: 'Ce mois-ci' }, { value: 'mois-precedent', label: 'Mois dernier' },
@@ -37,6 +38,7 @@ function Section({ title, subtitle, onExport, children, className = '' }: { titl
 }
 
 export default function ReportsPage() {
+  const { settings: { currency, restaurant_name: restaurantName } } = useSettings()
   const notify = useToast()
   const [params, setParams] = useSearchParams()
   const preset = (params.get('periode') ?? 'mois') as PeriodPreset
@@ -71,8 +73,8 @@ export default function ReportsPage() {
         { label: 'Catégorie', value: (r) => r.products?.categories?.name ?? '' },
         { label: 'Quantité', value: (r) => Number(r.quantity) },
         { label: 'Unité', value: (r) => r.products?.unit },
-        { label: 'Coût unitaire (MAD)', value: (r) => r.unit_cost === null ? null : Number(r.unit_cost) },
-        { label: 'Valeur (MAD)', value: (r) => Number(r.quantity) * Number(r.unit_cost ?? 0) },
+        { label: `Coût unitaire (${currency})`, value: (r) => r.unit_cost === null ? null : Number(r.unit_cost) },
+        { label: `Valeur (${currency})`, value: (r) => Number(r.quantity) * Number(r.unit_cost ?? 0) },
         { label: 'Fournisseur', value: (r) => r.suppliers?.name ?? '' },
         { label: 'Motif', value: (r) => r.reason },
         { label: 'Référence', value: (r) => r.reference },
@@ -129,7 +131,7 @@ export default function ReportsPage() {
       </div>
 
       <div className="print-only hidden">
-        <h1 className="text-xl font-bold">AFZAL RESTAURANT – Rapport de stock</h1>
+        <h1 className="text-xl font-bold">{restaurantName} – Rapport de stock</h1>
         <p className="mb-2 text-sm">Période du {formatLongDate(from)} au {formatLongDate(to)} · édité le {formatDateTime(new Date().toISOString())}</p>
       </div>
 
@@ -152,9 +154,9 @@ export default function ReportsPage() {
               hint={`${formatNumber(lossRate, 1)} % de la consommation`} />
           </section>
 
-          <Section title="Achats et consommation par jour" subtitle="Valeur en MAD"
+          <Section title="Achats et consommation par jour" subtitle={`Valeur en ${currency}`}
             onExport={() => downloadCsv(`achats_consommation_${suffix}.csv`, data.daily, [
-              { label: 'Jour', value: (d) => d.day }, { label: 'Achats (MAD)', value: (d) => d.entrees }, { label: 'Consommation (MAD)', value: (d) => d.sorties },
+              { label: 'Jour', value: (d) => d.day }, { label: `Achats (${currency})`, value: (d) => d.entrees }, { label: `Consommation (${currency})`, value: (d) => d.sorties },
             ])}>
             <DailyValueChart data={data.daily} />
           </Section>
@@ -162,13 +164,13 @@ export default function ReportsPage() {
           <div className="grid gap-5 lg:grid-cols-2">
             <Section title="Consommation par catégorie" subtitle="Valeur des sorties"
               onExport={() => downloadCsv(`consommation_categories_${suffix}.csv`, data.by_category, [
-                { label: 'Catégorie', value: (r) => r.name }, { label: 'Valeur (MAD)', value: (r) => r.value }, { label: 'Lignes', value: (r) => r.lines },
+                { label: 'Catégorie', value: (r) => r.name }, { label: `Valeur (${currency})`, value: (r) => r.value }, { label: 'Lignes', value: (r) => r.lines },
               ])}>
               <BarList rows={data.by_category} empty="Aucune sortie sur la période." />
             </Section>
             <Section title="Sorties par motif" subtitle={`Pertes : ${data.loss_reasons.join(', ')}`}
               onExport={() => downloadCsv(`sorties_motifs_${suffix}.csv`, data.by_reason, [
-                { label: 'Motif', value: (r) => r.name }, { label: 'Valeur (MAD)', value: (r) => r.value }, { label: 'Lignes', value: (r) => r.lines }, { label: 'Perte', value: (r) => r.is_loss ? 'oui' : 'non' },
+                { label: 'Motif', value: (r) => r.name }, { label: `Valeur (${currency})`, value: (r) => r.value }, { label: 'Lignes', value: (r) => r.lines }, { label: 'Perte', value: (r) => r.is_loss ? 'oui' : 'non' },
               ])}>
               <BarList rows={data.by_reason.map((r) => ({ ...r, color: r.is_loss ? '#ea580c' : '#166534' }))} badge={(r) => r.is_loss ? 'perte' : null}
                 detail={(r) => `${r.lines} ligne${(r.lines ?? 0) > 1 ? 's' : ''}`} empty="Aucune sortie sur la période." />
@@ -178,7 +180,7 @@ export default function ReportsPage() {
           <Section title="Produits les plus consommés" subtitle="15 premiers, par valeur"
             onExport={() => downloadCsv(`produits_consommes_${suffix}.csv`, data.top_products, [
               { label: 'Produit', value: (r) => r.name }, { label: 'Catégorie', value: (r) => r.category }, { label: 'Quantité', value: (r) => r.quantity },
-              { label: 'Unité', value: (r) => r.unit }, { label: 'Valeur (MAD)', value: (r) => r.value }, { label: 'Dont pertes (MAD)', value: (r) => r.loss_value ?? 0 },
+              { label: 'Unité', value: (r) => r.unit }, { label: `Valeur (${currency})`, value: (r) => r.value }, { label: `Dont pertes (${currency})`, value: (r) => r.loss_value ?? 0 },
             ])}>
             {data.top_products.length === 0 ? <p className="py-8 text-center text-sm text-slate-400">Aucune sortie sur la période.</p> : (
               <div className="-mx-5 overflow-x-auto">
@@ -209,7 +211,7 @@ export default function ReportsPage() {
           <div className="grid gap-5 lg:grid-cols-2">
             <Section title="Achats par fournisseur" subtitle="Hors stock initial"
               onExport={() => downloadCsv(`achats_fournisseurs_${suffix}.csv`, data.by_supplier, [
-                { label: 'Fournisseur', value: (r) => r.name }, { label: 'Valeur (MAD)', value: (r) => r.value }, { label: 'Réceptions', value: (r) => r.deliveries }, { label: 'Lignes', value: (r) => r.lines },
+                { label: 'Fournisseur', value: (r) => r.name }, { label: `Valeur (${currency})`, value: (r) => r.value }, { label: 'Réceptions', value: (r) => r.deliveries }, { label: 'Lignes', value: (r) => r.lines },
               ])}>
               <BarList rows={data.by_supplier} detail={(r) => {
                 const s = data.by_supplier.find((x) => x.name === r.name)
@@ -218,7 +220,7 @@ export default function ReportsPage() {
             </Section>
             <Section title="Valeur du stock par catégorie" subtitle="Aujourd'hui"
               onExport={() => downloadCsv(`stock_categories_${toISODate(new Date())}.csv`, data.stock_by_category, [
-                { label: 'Catégorie', value: (r) => r.name }, { label: 'Valeur (MAD)', value: (r) => r.value }, { label: 'Produits', value: (r) => r.products },
+                { label: 'Catégorie', value: (r) => r.name }, { label: `Valeur (${currency})`, value: (r) => r.value }, { label: 'Produits', value: (r) => r.products },
               ])}>
               <BarList rows={data.stock_by_category} detail={(r) => `${r.products} produit${(r.products ?? 0) > 1 ? 's' : ''}`} empty="Aucun produit en stock." />
             </Section>

@@ -5,11 +5,12 @@ import {
 } from 'lucide-react'
 import { listStockAlerts, getAlertHorizon } from '../../services/alerts'
 import { translateDbError } from '../../lib/errors'
-import { formatDateTime, formatMoney, formatQty } from '../../lib/format'
+import { formatDateTime, formatMoney, formatNumber, formatQty } from '../../lib/format'
 import { usePermissions } from '../../hooks/usePermissions'
 import { useToast } from '../../components/Toast'
 import StatusBadge from '../../components/StatusBadge'
 import type { AlertLevel, StockAlert } from '../../types/database'
+import { useSettings } from '../../hooks/useSettings'
 
 const LEVELS: { value: AlertLevel; label: string; icon: typeof XCircle; tone: string; hint: string }[] = [
   { value: 'rupture', label: 'En rupture', icon: XCircle, tone: 'bg-red-50 text-red-700', hint: 'Quantité à zéro' },
@@ -22,6 +23,7 @@ const daysLabel = (d: number | null) => d === null ? 'Pas de consommation récen
 
 export default function AlertsPage() {
   const { canWrite } = usePermissions()
+  const { settings: { restaurant_name: restaurantName, reorder_target_factor: factor, consumption_window_days: windowDays } } = useSettings()
   const notify = useToast()
   const [rows, setRows] = useState<StockAlert[]>([])
   const [horizon, setHorizon] = useState(3)
@@ -66,7 +68,7 @@ export default function AlertsPage() {
 
   async function copyOrder(group: { name: string; items: StockAlert[] }) {
     const lines = group.items.filter((i) => i.suggested_qty > 0).map((i) => `- ${i.name} : ${formatQty(i.suggested_qty)} ${i.unit}`)
-    const text = `Bonjour,\nCommande AFZAL RESTAURANT :\n${lines.join('\n')}\nMerci.`
+    const text = `Bonjour,\nCommande ${restaurantName} :\n${lines.join('\n')}\nMerci.`
     try {
       await navigator.clipboard.writeText(text)
       notify(`Liste pour « ${group.name} » copiée. Collez-la dans WhatsApp, un SMS ou un email.`)
@@ -132,7 +134,7 @@ export default function AlertsPage() {
       </div>
 
       <div className="print-only hidden">
-        <h1 className="text-xl font-bold">AFZAL RESTAURANT – Produits à réapprovisionner</h1>
+        <h1 className="text-xl font-bold">{restaurantName} – Produits à réapprovisionner</h1>
         <p className="mb-4 text-sm">Édité le {formatDateTime(new Date().toISOString())}</p>
       </div>
 
@@ -252,7 +254,7 @@ export default function AlertsPage() {
       )}
 
       <p className="no-print text-xs text-slate-500">
-        Quantité à commander suggérée : de quoi revenir à 2 × le seuil d'alerte et couvrir au moins {horizon * 2} jours de consommation (moyenne des 30 derniers jours).
+        Quantité à commander suggérée : de quoi revenir à {formatNumber(factor, 1)} × le seuil d'alerte et couvrir au moins {formatNumber(horizon * factor, 1)} jours de consommation (moyenne des {windowDays} derniers jours). Réglable dans <Link to="/parametres?onglet=alertes" className="text-brand-700 underline">Paramètres › Alertes</Link>.
         Les suggestions sont indicatives.
       </p>
     </div>

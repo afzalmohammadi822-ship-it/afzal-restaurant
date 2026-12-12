@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Info, Loader2 } from 'lucide-react'
 import Modal from '../../components/Modal'
+import { useSettings } from '../../hooks/useSettings'
 import { formatQty } from '../../lib/format'
 import { parseDecimal, toInputValue } from '../../lib/number'
 import type { Category, Product, SupplierOption } from '../../types/database'
@@ -20,6 +21,7 @@ interface Props {
 const toNumber = parseDecimal
 
 export default function ProductForm({ product, categories, suppliers, defaultCategoryId, onClose, onSubmit }: Props) {
+  const { settings: { currency, default_low_stock_threshold: defaultThreshold } } = useSettings()
   const [f, setF] = useState({
     name: product?.name ?? '',
     sku: product?.sku ?? '',
@@ -27,7 +29,7 @@ export default function ProductForm({ product, categories, suppliers, defaultCat
     supplier_id: product?.supplier_id ?? '',
     unit: product?.unit ?? 'kg',
     unit_cost: product ? toInputValue(product.unit_cost) : '',
-    min_threshold: product ? toInputValue(product.min_threshold) : '',
+    min_threshold: toInputValue(product ? product.min_threshold : defaultThreshold),
     initial_qty: '',
   })
   const [error, setError] = useState<string | null>(null)
@@ -93,7 +95,7 @@ export default function ProductForm({ product, categories, suppliers, defaultCat
           </select>
         </div>
         <div>
-          <label className="label" htmlFor="p-cost">Coût unitaire (MAD / {f.unit || 'unité'})</label>
+          <label className="label" htmlFor="p-cost">Coût unitaire ({currency} / {f.unit || 'unité'})</label>
           <input id="p-cost" className="input" inputMode="decimal" value={f.unit_cost} onChange={set('unit_cost')} placeholder="0,00" />
         </div>
         <div>

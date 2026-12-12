@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Loader2, Plus, Trash2, AlertTriangle } from 'lucide-react'
 import Modal from '../../components/Modal'
 import { listProducts, listSupplierOptions } from '../../services/products'
-import { EXIT_REASONS, recordOperation, type OperationType } from '../../services/movements'
+import { recordOperation, type OperationType } from '../../services/movements'
+import { useSettings } from '../../hooks/useSettings'
 import { translateDbError } from '../../lib/errors'
 import { formatMoney, formatQty } from '../../lib/format'
 import { parseDecimal, toInputValue } from '../../lib/number'
@@ -25,11 +26,12 @@ const newLine = (product_id = '', unit_cost = ''): Line => ({ key: nextKey++, pr
 
 export default function MovementForm({ type, initialLines, initialSupplierId, onClose, onSaved }: Props) {
   const isEntry = type === 'entree'
+  const { settings: { exit_reasons: exitReasons, currency } } = useSettings()
   const [products, setProducts] = useState<Product[] | null>(null)
   const [suppliers, setSuppliers] = useState<SupplierOption[]>([])
   const [supplierId, setSupplierId] = useState(initialSupplierId ?? '')
   const [reference, setReference] = useState('')
-  const [reason, setReason] = useState(isEntry ? '' : EXIT_REASONS[0])
+  const [reason, setReason] = useState(isEntry ? '' : exitReasons[0] ?? '')
   const [note, setNote] = useState('')
   const [lines, setLines] = useState<Line[]>([newLine()])
   const [error, setError] = useState<string | null>(null)
@@ -148,7 +150,7 @@ export default function MovementForm({ type, initialLines, initialSupplierId, on
                 <div>
                   <label className="label" htmlFor="m-reason">Motif *</label>
                   <input id="m-reason" className="input" list="exit-reasons" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={80} required />
-                  <datalist id="exit-reasons">{EXIT_REASONS.map((r) => <option key={r} value={r} />)}</datalist>
+                  <datalist id="exit-reasons">{exitReasons.map((r) => <option key={r} value={r} />)}</datalist>
                 </div>
                 <div>
                   <label className="label" htmlFor="m-ref">Référence</label>
@@ -196,7 +198,7 @@ export default function MovementForm({ type, initialLines, initialSupplierId, on
                       </div>
                       {isEntry && (
                         <div className="sm:col-span-3">
-                          <label className="mb-1 block text-xs font-medium text-slate-500" htmlFor={`m-c-${l.key}`}>Coût unit. (MAD)</label>
+                          <label className="mb-1 block text-xs font-medium text-slate-500" htmlFor={`m-c-${l.key}`}>Coût unit. ({currency})</label>
                           <input id={`m-c-${l.key}`} className="input" inputMode="decimal" value={l.unit_cost} placeholder="0,00"
                             onChange={(e) => update(l.key, { unit_cost: e.target.value })} />
                         </div>

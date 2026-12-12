@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Plus, Search, RefreshCw, ArrowDownToLine, ArrowUpFromLine, X, ChevronRight } from 'lucide-react'
-import { listMovements, listProfileNames, EXIT_REASONS, type OperationType } from '../../services/movements'
+import { listMovements, listProfileNames, type OperationType } from '../../services/movements'
+import { useSettings } from '../../hooks/useSettings'
 import { listSupplierOptions } from '../../services/products'
 import { translateDbError } from '../../lib/errors'
 import { formatDateTime, formatMoney, formatNumber, formatQty } from '../../lib/format'
@@ -33,6 +34,7 @@ export default function MovementsPage({ type }: { type: OperationType }) {
   const cfg = CONFIG[type]
   const isEntry = type === 'entree'
   const { canWrite } = usePermissions()
+  const { settings: { exit_reasons: exitReasons } } = useSettings()
   const notify = useToast()
   const [params, setParams] = useSearchParams()
   const [rows, setRows] = useState<MovementRow[]>([])
@@ -83,7 +85,7 @@ export default function MovementsPage({ type }: { type: OperationType }) {
 
   const totalValue = visible.reduce((s, r) => s + r.quantity * (r.unit_cost ?? 0), 0)
   const operations = new Set(visible.map((r) => r.batch_id ?? r.id)).size
-  const reasons = useMemo(() => [...new Set([...EXIT_REASONS, ...rows.map((r) => r.reason).filter(Boolean) as string[]])], [rows])
+  const reasons = useMemo(() => [...new Set([...exitReasons, ...rows.map((r) => r.reason).filter(Boolean) as string[]])], [rows, exitReasons])
   const hasFilters = !!(search || supplierFilter || reasonFilter)
   const Icon = cfg.icon
 

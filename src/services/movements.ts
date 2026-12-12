@@ -18,9 +18,7 @@ export interface OperationInput {
   note?: string
 }
 
-export const EXIT_REASONS = [
-  'Consommation cuisine', 'Repas du personnel', 'Perte', 'Casse', 'Produit périmé', 'Transfert', 'Autre',
-]
+// Les motifs de sortie sont configurables : Paramètres > Motifs de sortie (useSettings).
 
 const FIELDS = 'id, batch_id, product_id, type, quantity, unit_cost, reason, reference, note, quantity_before, quantity_after, created_at, created_by, supplier_id, products(name, unit), suppliers(name)'
 
