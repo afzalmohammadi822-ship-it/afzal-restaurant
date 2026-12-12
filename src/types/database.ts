@@ -122,3 +122,26 @@ export interface MovementRow {
   products: { name: string; unit: string } | null
   suppliers: { name: string } | null
 }
+
+export type AlertLevel = 'rupture' | 'faible' | 'bientot'
+
+export interface StockAlert {
+  id: string
+  name: string
+  sku: string | null
+  unit: string
+  quantity: number
+  min_threshold: number
+  unit_cost: number
+  category_name: string | null
+  category_color: string | null
+  supplier_id: string | null
+  supplier_name: string | null
+  supplier_phone: string | null
+  avg_daily_out: number
+  days_left: number | null
+  last_out: string | null
+  last_in: string | null
+  level: AlertLevel | null
+  suggested_qty: number
+}

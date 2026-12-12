@@ -10,9 +10,11 @@ import type { Product, SupplierOption } from '../../types/database'
 
 interface Line { key: number; product_id: string; quantity: string; unit_cost: string }
 
+export interface InitialLine { product_id: string; quantity?: number }
+
 interface Props {
   type: OperationType
-  initialProductId?: string
+  initialLines?: InitialLine[]
   initialSupplierId?: string
   onClose: () => void
   onSaved: (lineCount: number) => void
@@ -21,7 +23,7 @@ interface Props {
 let nextKey = 1
 const newLine = (product_id = '', unit_cost = ''): Line => ({ key: nextKey++, product_id, quantity: '', unit_cost })
 
-export default function MovementForm({ type, initialProductId, initialSupplierId, onClose, onSaved }: Props) {
+export default function MovementForm({ type, initialLines, initialSupplierId, onClose, onSaved }: Props) {
   const isEntry = type === 'entree'
   const [products, setProducts] = useState<Product[] | null>(null)
   const [suppliers, setSuppliers] = useState<SupplierOption[]>([])
@@ -40,11 +42,18 @@ export default function MovementForm({ type, initialProductId, initialSupplierId
         const active = p.filter((x) => x.is_active)
         setProducts(active)
         setSuppliers(s)
-        const initial = active.find((x) => x.id === initialProductId)
-        if (initial) setLines([newLine(initial.id, isEntry ? toInputValue(initial.unit_cost) : '')])
+        const prefilled = (initialLines ?? []).flatMap((il) => {
+          const p = active.find((x) => x.id === il.product_id)
+          if (!p) return []
+          const line = newLine(p.id, isEntry ? toInputValue(p.unit_cost) : '')
+          if (il.quantity && il.quantity > 0) line.quantity = toInputValue(il.quantity)
+          return [line]
+        })
+        if (prefilled.length) setLines(prefilled)
       })
       .catch((e) => setError(translateDbError(e)))
-  }, [isEntry, initialProductId])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isEntry])
 
   const byId = useMemo(() => new Map((products ?? []).map((p) => [p.id, p])), [products])
   const grouped = useMemo(() => {

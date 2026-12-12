@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { LogOut, Menu, X, ChefHat } from 'lucide-react'
 import { NAV_ITEMS } from '../navigation'
 import { useAuth } from '../hooks/useAuth'
+import { useAlertCount } from '../hooks/useAlertCount'
 
 const ROLE_LABELS = { admin: 'Administrateur', gestionnaire: 'Gestionnaire', lecteur: 'Lecteur' } as const
 
@@ -24,6 +25,7 @@ export default function Layout() {
   const [open, setOpen] = useState(false)
   const { session, profile, signOut } = useAuth()
   const location = useLocation()
+  const alertCount = useAlertCount()
   const current = NAV_ITEMS.find((i) => i.path === location.pathname)
   const name = profile?.full_name || session?.user.email || ''
 
@@ -44,6 +46,11 @@ export default function Layout() {
           >
             <Icon size={18} className="shrink-0" />
             <span className="flex-1">{label}</span>
+            {path === '/alertes' && !!alertCount && (
+              <span className="min-w-6 rounded-full bg-red-600 px-1.5 py-0.5 text-center text-[11px] font-bold text-white" aria-label={`${alertCount} alertes`}>
+                {alertCount}
+              </span>
+            )}
             {!ready && (
               <span className="rounded-full bg-brand-900/60 px-1.5 py-0.5 text-[10px] font-semibold text-brand-200 group-[.bg-white]:bg-brand-100 group-[.bg-white]:text-brand-700">
                 bientôt

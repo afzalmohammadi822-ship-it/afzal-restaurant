@@ -1,4 +1,4 @@
-# AFZAL RESTAURANT – Gestion des stocks (V1.2)
+# AFZAL RESTAURANT – Gestion des stocks (V1.3)
 
 Application web de gestion des stocks pour restaurant. React + TypeScript + Vite + Tailwind CSS, données dans **Supabase** (PostgreSQL + authentification).
 
@@ -11,7 +11,7 @@ Application web de gestion des stocks pour restaurant. React + TypeScript + Vite
 ## Installation
 
 1. Créer un projet sur [supabase.com](https://supabase.com).
-2. **SQL Editor** › exécuter dans l'ordre `supabase/migrations/0001_schema_initial.sql` puis `0002_produits_categories.sql`, puis `0003_fournisseurs_mouvements.sql`.
+2. **SQL Editor** › exécuter dans l'ordre `supabase/migrations/0001_schema_initial.sql` puis `0002_produits_categories.sql`, puis `0003_fournisseurs_mouvements.sql`, puis `0004_alertes.sql`.
 3. (Optionnel) exécuter `supabase/seed_demarrage.sql` pour créer les catégories usuelles.
 4. **Authentication › Users › Add user** : créer le premier compte, puis le passer administrateur :
    ```sql
@@ -40,6 +40,8 @@ Application web de gestion des stocks pour restaurant. React + TypeScript + Vite
 **Sorties de stock** – motif obligatoire (consommation cuisine, repas du personnel, perte, casse, produit périmé, transfert, autre), plusieurs produits par sortie. Le stock disponible est affiché ; une quantité supérieure est bloquée à l'écran et par la base. Chaque sortie est valorisée au coût moyen du moment.
 
 Les listes d'entrées et de sorties se filtrent par période, fournisseur ou motif ; chaque ligne ouvre le détail de l'opération complète (auteur, stock avant → après). Les mouvements sont définitifs : une erreur se corrige par un mouvement inverse.
+
+**Alertes** – trois niveaux : *rupture* (quantité à zéro), *stock faible* (sous le seuil), *bientôt épuisé* (moins de 3 jours de stock au rythme de consommation des 30 derniers jours). Pour chaque produit : consommation moyenne par jour, jours de stock restants et **quantité suggérée à commander**. Vue *par fournisseur* : liste à copier (WhatsApp, SMS, email) ou à imprimer, appel direct, et bouton *Réceptionner* qui ouvre une entrée déjà remplie (fournisseur, produits, quantités). Le nombre d'alertes s'affiche dans le menu et se met à jour à chaque mouvement. Les produits sans seuil d'alerte sont signalés. Les réglages (3 jours, 30 jours, facteur 2) sont dans la table `settings` et seront modifiables dans le module Paramètres.
 
 **Droits** – lecteur : consultation seule ; gestionnaire : création / modification / archivage ; administrateur : en plus, suppressions.
 

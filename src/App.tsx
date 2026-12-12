@@ -12,6 +12,7 @@ import ProductsPage from './pages/products/ProductsPage'
 import CategoriesPage from './pages/categories/CategoriesPage'
 import SuppliersPage from './pages/suppliers/SuppliersPage'
 import MovementsPage from './pages/movements/MovementsPage'
+import AlertsPage from './pages/alerts/AlertsPage'
 import { ToastProvider } from './components/Toast'
 
 function ProtectedLayout() {
@@ -35,6 +36,7 @@ export default function App() {
             <Route path="/produits" element={<ProductsPage />} />
             <Route path="/categories" element={<CategoriesPage />} />
             <Route path="/fournisseurs" element={<SuppliersPage />} />
+            <Route path="/alertes" element={<AlertsPage />} />
             <Route path="/entrees" element={<MovementsPage key="entree" type="entree" />} />
             <Route path="/sorties" element={<MovementsPage key="sortie" type="sortie" />} />
             {NAV_ITEMS.filter((i) => !i.ready).map((item) => (

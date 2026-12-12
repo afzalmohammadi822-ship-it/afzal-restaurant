@@ -7,7 +7,7 @@ import { translateDbError } from '../../lib/errors'
 import { formatDateTime, formatMoney, formatNumber, formatQty } from '../../lib/format'
 import { usePermissions } from '../../hooks/usePermissions'
 import { useToast } from '../../components/Toast'
-import MovementForm from './MovementForm'
+import MovementForm, { type InitialLine } from './MovementForm'
 import OperationDetail from './OperationDetail'
 import type { MovementRow, SupplierOption } from '../../types/database'
 
@@ -47,10 +47,18 @@ export default function MovementsPage({ type }: { type: OperationType }) {
   const supplierFilter = params.get('fournisseur') ?? ''
   const reasonFilter = params.get('motif') ?? ''
   const formOpen = params.get('nouveau') === '1'
+  // ?produit=<id>  ou  ?produits=<id>:<qté>,<id>:<qté>  (depuis les alertes)
+  const initialLines: InitialLine[] = [
+    ...(params.get('produit') ? [{ product_id: params.get('produit')! }] : []),
+    ...(params.get('produits') ?? '').split(',').filter(Boolean).map((pair) => {
+      const [product_id, qty] = pair.split(':')
+      return { product_id, quantity: qty ? Number(qty) : undefined }
+    }),
+  ]
   const setParam = (key: string, value: string) => {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value); else next.delete(key)
-    if (key === 'nouveau' && !value) next.delete('produit')
+    if (key === 'nouveau' && !value) { next.delete('produit'); next.delete('produits') }
     setParams(next, { replace: true })
   }
 
@@ -203,7 +211,7 @@ export default function MovementsPage({ type }: { type: OperationType }) {
       )}
 
       {formOpen && (
-        <MovementForm type={type} initialProductId={params.get('produit') ?? undefined}
+        <MovementForm type={type} initialLines={initialLines}
           initialSupplierId={isEntry ? supplierFilter || undefined : undefined}
           onClose={() => setParam('nouveau', '')}
           onSaved={(n) => { notify(cfg.saved(n)); setParam('nouveau', ''); load() }} />

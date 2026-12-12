@@ -24,7 +24,7 @@ export const NAV_ITEMS: NavItem[] = [
     description: 'Enregistrer les réceptions de marchandises et livraisons fournisseurs.' },
   { path: '/sorties', label: 'Sorties de stock', icon: ArrowUpFromLine, ready: true,
     description: 'Enregistrer la consommation cuisine, les pertes et la casse.' },
-  { path: '/alertes', label: 'Alertes', icon: BellRing, ready: false,
+  { path: '/alertes', label: 'Alertes', icon: BellRing, ready: true,
     description: 'Suivre les produits en stock faible ou en rupture.' },
   { path: '/fournisseurs', label: 'Fournisseurs', icon: Truck, ready: true,
     description: 'Gérer le carnet des fournisseurs et leurs coordonnées.' },
